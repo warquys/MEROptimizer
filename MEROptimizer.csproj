@@ -1,131 +1,46 @@
-<?xml version="1.0" encoding="utf-8"?>
-<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    SCP:SL 15.0 by default (dev branch). For 14.2: -p:SL_REFERENCES=<Managed of a 14.2 server> -p:EXILED_VERSION=9.15.3 -p:PROJECT_MER=<14.2 ProjectMER.dll>
+    Configurations: Release (LabAPI plugin) and ReleaseEXILED (Exiled plugin).
+  -->
   <PropertyGroup>
-    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
-    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
-    <ProjectGuid>{97D9F14E-197D-4580-8ECB-5817AFB3524A}</ProjectGuid>
-    <OutputType>Library</OutputType>
-    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <TargetFramework>net48</TargetFramework>
+    <Configurations>Debug;Release;ReleaseEXILED</Configurations>
     <RootNamespace>MEROptimizer</RootNamespace>
     <AssemblyName>MEROptimizer</AssemblyName>
-    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
-    <FileAlignment>512</FileAlignment>
-    <Deterministic>true</Deterministic>
-  </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
-    <DebugSymbols>true</DebugSymbols>
-    <DebugType>embedded</DebugType>
-    <Optimize>false</Optimize>
-    <OutputPath>bin\Debug\</OutputPath>
-    <DefineConstants>DEBUG;TRACE</DefineConstants>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
+    <LangVersion>latest</LangVersion>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <SL_REFERENCES Condition="'$(SL_REFERENCES)' == ''">$(MSBuildThisFileDirectory)..\ext-src\SCPSLReferences</SL_REFERENCES>
+    <EXILED_VERSION Condition="'$(EXILED_VERSION)' == ''">10.0.0-beta1</EXILED_VERSION>
+    <PROJECT_MER Condition="'$(PROJECT_MER)' == ''">$(MSBuildThisFileDirectory)deps\ProjectMER.dll</PROJECT_MER>
   </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
-    <DebugType>pdbonly</DebugType>
+  <PropertyGroup Condition="'$(Configuration)' == 'ReleaseEXILED'">
+    <DefineConstants>$(DefineConstants);EXILED</DefineConstants>
     <Optimize>true</Optimize>
-    <OutputPath>bin\Release\</OutputPath>
-    <DefineConstants>TRACE</DefineConstants>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
-    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'ReleaseEXILED|AnyCPU'">
-    <OutputPath>bin\ReleaseEXILED\</OutputPath>
-    <DefineConstants>TRACE;EXILED</DefineConstants>
-    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <Optimize>true</Optimize>
-    <DebugType>pdbonly</DebugType>
-    <PlatformTarget>AnyCPU</PlatformTarget>
-    <LangVersion>7.3</LangVersion>
-    <ErrorReport>prompt</ErrorReport>
+
+  <ItemGroup>
+    <PackageReference Include="ExMod.Exiled" Version="$(EXILED_VERSION)" ExcludeAssets="runtime" />
+    <PackageReference Include="BepInEx.AssemblyPublicizer.MSBuild" Version="0.4.3" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="$(SL_REFERENCES)\Mirror.dll" Publicize="true" Private="false" />
+    <Reference Include="$(PROJECT_MER)" Private="false" />
+    <Reference Include="$(SL_REFERENCES)\Assembly-CSharp-firstpass.dll;$(SL_REFERENCES)\CommandSystem.Core.dll;$(SL_REFERENCES)\Pooling.dll;$(SL_REFERENCES)\UnityEngine.dll;$(SL_REFERENCES)\UnityEngine.AnimationModule.dll;$(SL_REFERENCES)\UnityEngine.CoreModule.dll;$(SL_REFERENCES)\UnityEngine.PhysicsModule.dll" Private="false" />
+  </ItemGroup>
+
+  <!-- 15.0: MEC moved to DigitalDust, ItemType to InventorySystem.Items and the toys use their own primitive enum (same values). -->
+  <PropertyGroup Condition="Exists('$(SL_REFERENCES)\Northwood.SCPSL.dll')">
+    <DefineConstants>$(DefineConstants);SCPSL15</DefineConstants>
   </PropertyGroup>
-  <ItemGroup>
-    <Compile Include="MEROptimizer\Application\Commands\ClusterInfoCmd.cs" />
-    <Compile Include="MEROptimizer\Application\Commands\DisablePluginCmd.cs" />
-    <Compile Include="MEROptimizer\Application\Commands\DisplayClustersCmd.cs" />
-    <Compile Include="MEROptimizer\Application\Commands\RealTimePrimitiveCountCmd.cs" />
-    <Compile Include="MEROptimizer\Application\Commands\InfoCmd.cs" />
-    <Compile Include="MEROptimizer\Application\Commands\DisplayPrimitivesCmd.cs" />
-    <Compile Include="MEROptimizer\Application\Components\ClientSideDoor.cs" />
-    <Compile Include="MEROptimizer\Application\Components\ClientSideLight.cs" />
-    <Compile Include="MEROptimizer\Application\Components\ClientSidePrimitive.cs" />
-    <Compile Include="MEROptimizer\Application\Components\IClientSideElement.cs" />
-    <Compile Include="MEROptimizer\Application\Components\OptimizedSchematic.cs" />
-    <Compile Include="MEROptimizer\Application\Components\PlayerDisplayHint.cs" />
-    <Compile Include="MEROptimizer\Application\Components\PlayerTrigger.cs" />
-    <Compile Include="MEROptimizer\Application\Components\ElementCluster.cs" />
-    <Compile Include="MEROptimizer\Application\Components\ServerClientHidable.cs" />
-    <Compile Include="MEROptimizer\Application\Extensions\DoorVariantExtensions.cs" />
-    <Compile Include="MEROptimizer\Application\MEROptimizer.cs" />
-    <Compile Include="MEROptimizer\Config.cs" />
-    <Compile Include="MEROptimizer\Plugin.cs" />
-    <Compile Include="Properties\AssemblyInfo.cs" />
+  <ItemGroup Condition="Exists('$(SL_REFERENCES)\Northwood.SCPSL.dll')">
+    <Reference Include="$(SL_REFERENCES)\DigitalDust.dll;$(SL_REFERENCES)\Northwood.UnityTools.dll" Private="false" />
+    <Using Include="AdminToys.PrimitiveToyType" Alias="PrimitiveType" />
   </ItemGroup>
-  <ItemGroup>
-    <Reference Include="Assembly-CSharp-firstpass">
-      <HintPath>deps\Assembly-CSharp-firstpass.dll</HintPath>
-    </Reference>
-    <Reference Include="Assembly-CSharp-Publicized">
-      <HintPath>deps\Assembly-CSharp-Publicized.dll</HintPath>
-    </Reference>
-    <Reference Include="CommandSystem.Core">
-      <HintPath>deps\CommandSystem.Core.dll</HintPath>
-    </Reference>
-    <Reference Include="Exiled.API">
-      <HintPath>deps\Exiled.API.dll</HintPath>
-    </Reference>
-    <Reference Include="Exiled.CreditTags">
-      <HintPath>deps\Exiled.CreditTags.dll</HintPath>
-    </Reference>
-    <Reference Include="Exiled.CustomItems">
-      <HintPath>deps\Exiled.CustomItems.dll</HintPath>
-    </Reference>
-    <Reference Include="Exiled.CustomRoles">
-      <HintPath>deps\Exiled.CustomRoles.dll</HintPath>
-    </Reference>
-    <Reference Include="Exiled.Events">
-      <HintPath>deps\Exiled.Events.dll</HintPath>
-    </Reference>
-    <Reference Include="Exiled.Loader">
-      <HintPath>deps\Exiled.Loader.dll</HintPath>
-    </Reference>
-    <Reference Include="Exiled.Permissions">
-      <HintPath>deps\Exiled.Permissions.dll</HintPath>
-    </Reference>
-    <Reference Include="LabApi">
-      <HintPath>deps\LabApi.dll</HintPath>
-    </Reference>
-    <Reference Include="Mirror-Publicized">
-      <HintPath>deps\Mirror-Publicized.dll</HintPath>
-    </Reference>
-    <Reference Include="Pooling">
-      <HintPath>deps\Pooling.dll</HintPath>
-    </Reference>
-    <Reference Include="ProjectMER">
-      <HintPath>deps\ProjectMER.dll</HintPath>
-    </Reference>
-    <Reference Include="System" />
-    <Reference Include="UnityEngine">
-      <HintPath>deps\UnityEngine.dll</HintPath>
-    </Reference>
-    <Reference Include="UnityEngine.AnimationModule">
-      <HintPath>deps\UnityEngine.AnimationModule.dll</HintPath>
-    </Reference>
-    <Reference Include="UnityEngine.CoreModule">
-      <HintPath>deps\UnityEngine.CoreModule.dll</HintPath>
-    </Reference>
-    <Reference Include="UnityEngine.PhysicsModule">
-      <HintPath>deps\UnityEngine.PhysicsModule.dll</HintPath>
-    </Reference>
-  </ItemGroup>
-  <ItemGroup>
-    <None Include=".editorconfig" />
-  </ItemGroup>
-  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
-  <PropertyGroup>
-    <PostBuildEvent>if "$(ConfigurationName)"=="ReleaseEXILED" ( xcopy "$(TargetPath)" "$(TargetDir)MEROptimizerEXILED.dll" /y)</PostBuildEvent>
-  </PropertyGroup>
+
 </Project>

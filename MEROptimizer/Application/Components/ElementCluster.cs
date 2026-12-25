@@ -188,7 +188,7 @@ namespace MEROptimizer.Application.Components
 
       awaitingSpawn.Remove(player);
 
-      List<Player> spectatingPlayers = player.CurrentSpectators;
+      List<Player> spectatingPlayers = player.CurrentSpectators.ToList();
       foreach (IClientSideElement element in elements)
       {
         element.DestroyClient(player);

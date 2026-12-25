@@ -24,6 +24,7 @@ using PrimitiveObjectToy = AdminToys.PrimitiveObjectToy;
 
 #if EXILED
 using Exiled.Events.EventArgs.Player;
+using Exiled.Events.EventArgs.Scp079;
 #endif
 namespace MEROptimizer.Application
 {
@@ -592,7 +593,7 @@ namespace MEROptimizer.Application
             collider.gameObject.layer = (primitive.MaterialColor.a < 1 ? LayerMask.NameToLayer("Glass") : 0);
 
             MeshCollider meshCollider = collider.AddComponent<MeshCollider>();
-            meshCollider.sharedMesh = PrimitiveObjectToy.PrimitiveTypeToMesh[primitive.PrimitiveType];
+            meshCollider.sharedMesh = PrimitiveMeshes.Get(primitive.PrimitiveType);
             serverSideColliders.Add(meshCollider);
           }
 
